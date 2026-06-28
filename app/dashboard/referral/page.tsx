@@ -2,9 +2,12 @@
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import { useReferralStore } from "@/store/useAppStore";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { Gift, Copy, Check, Share2, Users, Star, ChevronRight, RefreshCw, ExternalLink, Mail, MessageCircle, Send } from "lucide-react";
+
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
+const itemAnim: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } };
 
 export default function ReferralPage() {
   const { code, totalInvites, earnedPoints, referrals, generateCode } = useReferralStore();
@@ -32,27 +35,30 @@ export default function ReferralPage() {
   return (
     <div className="flex min-h-screen bg-background text-text-primary">
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-5xl">
+      <main className="flex-1 ml-[240px] p-10 max-w-5xl relative">
+        <div className="fixed top-[-200px] right-[-200px] w-[500px] h-[500px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <div className="fixed bottom-[-200px] left-[-200px] w-[400px] h-[400px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <motion.div initial="hidden" animate="show" variants={container}>
         <header className="flex items-center justify-between mb-12">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2">Parrainage</h1>
+            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2 gradient-text">Parrainage</h1>
             <p className="text-text-muted text-sm font-medium">Invitez des amis et débloquez des récompenses Premium.</p>
           </div>
-          <button
+          <motion.button
             onClick={() => setShowInvite(true)}
-            className="px-6 py-3 bg-accent text-background rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(59,130,246,0.2)]"
+            whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+            className="btn-shadowset-accent px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2"
           >
             <Mail size={14} /> Inviter
-          </button>
+          </motion.button>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Left Stats */}
           <div className="lg:col-span-1 space-y-6">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass p-8 rounded-[3rem] border-border/50 text-center"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-border/50 text-center"
             >
               <div className="w-16 h-16 bg-accent/5 rounded-[2rem] flex items-center justify-center mx-auto mb-6 border border-accent/10">
                 <Gift className="text-accent" size={28} />
@@ -70,10 +76,8 @@ export default function ReferralPage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="glass p-8 rounded-[3rem] border-border/50"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-border/50"
             >
               <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-accent mb-6">Récompenses</h3>
               <div className="space-y-4">
@@ -92,10 +96,8 @@ export default function ReferralPage() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="glass p-8 rounded-[3rem] border-border/50 text-center"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-border/50 text-center"
             >
               <div className="flex items-center justify-center gap-3 mb-4">
                 <Users size={18} className="text-accent" />
@@ -110,9 +112,8 @@ export default function ReferralPage() {
           <div className="lg:col-span-2 space-y-8">
             {/* Referral Link */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass p-8 rounded-[3rem] border-accent/20 bg-accent/5"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-accent/20 bg-accent/5"
             >
               <div className="flex items-center gap-3 mb-6">
                 <Share2 size={18} className="text-accent" />
@@ -130,12 +131,13 @@ export default function ReferralPage() {
                     <RefreshCw size={14} />
                   </button>
                 </div>
-                <button
+                <motion.button
                   onClick={copyCode}
-                  className="px-6 py-4 bg-accent text-background rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
+                  whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                  className="btn-shadowset-accent px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2"
                 >
                   {copied ? <><Check size={14} /> Copié</> : <><Copy size={14} /> Copier</>}
-                </button>
+                </motion.button>
               </div>
 
               <div className="glass p-4 rounded-2xl border-white/5 bg-background/50">
@@ -143,30 +145,29 @@ export default function ReferralPage() {
               </div>
 
               <div className="flex gap-3 mt-6">
-                <button className="flex-1 py-3 border border-border rounded-xl text-[10px] font-black uppercase tracking-widest text-text-muted hover:bg-surface transition-all flex items-center justify-center gap-2">
+                <motion.button
+                  whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                  className="btn-shadowset flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2">
                   <MessageCircle size={12} /> WhatsApp
-                </button>
-                <button className="flex-1 py-3 border border-border rounded-xl text-[10px] font-black uppercase tracking-widest text-text-muted hover:bg-surface transition-all flex items-center justify-center gap-2">
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                  className="btn-shadowset flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2">
                   <ExternalLink size={12} /> Messenger
-                </button>
+                </motion.button>
               </div>
             </motion.div>
 
             {/* Referral History */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
+            <motion.div variants={itemAnim}>
               <h3 className="section-label">Historique des invitations</h3>
               <div className="space-y-3">
                 {referrals.map((ref, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="glass p-6 rounded-[2.5rem] border-border/50 hover:border-accent/20 transition-all flex items-center justify-between group"
+                    variants={itemAnim}
+                    whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                    className="glass-card-hoverable p-6 rounded-[2.5rem] border-border/50 flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-full bg-surface-brighter border border-border flex items-center justify-center">
@@ -177,7 +178,7 @@ export default function ReferralPage() {
                         <div className="flex items-center gap-3 text-[9px] text-text-muted">
                           <span className="font-medium">{ref.date}</span>
                           <span className="w-1 h-1 bg-border rounded-full" />
-                          <span className={`font-black uppercase tracking-widest ${ref.status === "joined" ? "text-match-green" : "text-yellow-400"}`}>
+                          <span className={`badge text-[8px] ${ref.status === "joined" ? "badge-success" : "badge-warning"}`}>
                             {ref.status === "joined" ? "A rejoint" : "En attente"}
                           </span>
                         </div>
@@ -185,7 +186,7 @@ export default function ReferralPage() {
                     </div>
                     {ref.status === "joined" && (
                       <div className="flex items-center gap-2">
-                        <div className="px-3 py-1.5 bg-accent/5 border border-accent/10 rounded-full text-[9px] font-black text-accent">
+                        <div className="badge badge-accent text-[9px]">
                           +{ref.points} pts
                         </div>
                         <ChevronRight size={14} className="text-text-muted opacity-30" />
@@ -198,6 +199,7 @@ export default function ReferralPage() {
           </div>
         </div>
 
+        </motion.div>
         {/* Invite Modal */}
         {showInvite && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
@@ -233,13 +235,14 @@ export default function ReferralPage() {
                   </p>
                 </div>
               </div>
-              <button
+              <motion.button
                 onClick={() => { setInviteEmail(""); setShowInvite(false); }}
                 disabled={!inviteEmail.trim()}
-                className="w-full py-4 bg-accent text-background rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-30 flex items-center justify-center gap-2"
+                whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                className="btn-shadowset-accent w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] disabled:opacity-30 flex items-center justify-center gap-2"
               >
                 <Send size={14} /> Envoyer l'invitation
-              </button>
+              </motion.button>
             </motion.div>
           </div>
         )}

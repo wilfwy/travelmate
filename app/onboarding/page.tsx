@@ -74,34 +74,36 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050816] text-text-primary flex flex-col font-sans">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col font-sans relative overflow-hidden">
+      <div className="mesh-bg" />
+      <div className="fixed top-[-15%] left-[-10%] w-[50%] h-[50%] bg-accent/5 blur-[140px] rounded-full pointer-events-none" />
+      <div className="fixed bottom-[-15%] right-[-10%] w-[45%] h-[45%] bg-accent-dim/8 blur-[120px] rounded-full pointer-events-none" />
+      <div className="fixed top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[30%] h-[30%] bg-accent/5 blur-[100px] rounded-full pointer-events-none" />
+
       {/* Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 h-0.5 bg-white/5 z-50">
+      <div className="fixed top-0 left-0 right-0 h-1 bg-white/5 z-50">
         <motion.div 
-          className="h-full bg-[#60A5FA]"
+          className="h-full"
           initial={{ width: "0%" }}
           animate={{ width: `${(step / 5) * 100}%` }}
           transition={{ duration: 0.8, ease: "circOut" }}
+          style={{ background: "linear-gradient(90deg, #3B82F6, #60A5FA, #93C5FD)" }}
         />
       </div>
 
       <main className="flex-1 flex items-center justify-center p-6 relative overflow-hidden">
-        {/* Background decorative elements */}
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-400/8 blur-[120px] rounded-full pointer-events-none" />
-
         <div className="max-w-xl w-full relative z-10">
           <AnimatePresence mode="wait">
             {!isFinishing ? (
               <motion.div
                 key={step}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
+                exit={{ opacity: 0, y: -30 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div className="flex items-center gap-4 mb-8">
-                  <span className="text-[#C9B99A] text-[10px] font-black uppercase tracking-[0.4em]">
+                  <span className="gradient-text text-[10px] font-black uppercase tracking-[0.4em]">
                     Step 0{step}
                   </span>
                   <div className="h-px w-8 bg-white/10" />
@@ -110,7 +112,7 @@ export default function OnboardingPage() {
                   </span>
                 </div>
                 
-                <h2 className="font-display text-5xl font-bold mb-12 tracking-tighter leading-tight">
+                <h2 className="font-display text-5xl font-bold mb-12 tracking-tighter leading-tight gradient-text">
                   {STEPS[step-1].title}
                 </h2>
 
@@ -122,7 +124,7 @@ export default function OnboardingPage() {
                         <input 
                           type="text" 
                           placeholder="What should we call you?"
-                          className="w-full bg-[#161616] border border-white/5 p-5 rounded-2xl outline-none focus:border-accent/30 transition-all text-sm font-medium"
+                          className="input"
                           value={formData.name}
                           onChange={(e) => setFormData({...formData, name: e.target.value})}
                         />
@@ -133,7 +135,7 @@ export default function OnboardingPage() {
                           <input 
                             type="number" 
                             placeholder="Years"
-                            className="w-full bg-[#161616] border border-white/5 p-5 rounded-2xl outline-none focus:border-accent/30 transition-all text-sm font-medium"
+                            className="input"
                             value={formData.age}
                             onChange={(e) => setFormData({...formData, age: e.target.value})}
                           />
@@ -143,7 +145,7 @@ export default function OnboardingPage() {
                           <input 
                             type="text" 
                             placeholder="Country"
-                            className="w-full bg-[#161616] border border-white/5 p-5 rounded-2xl outline-none focus:border-accent/30 transition-all text-sm font-medium"
+                            className="input"
                             value={formData.nationality}
                             onChange={(e) => setFormData({...formData, nationality: e.target.value})}
                           />
@@ -155,13 +157,15 @@ export default function OnboardingPage() {
                   {step === 2 && (
                     <div className="grid grid-cols-1 gap-4">
                       {TRAVEL_STYLES.map(style => (
-                        <button
+                        <motion.button
                           key={style.id}
+                          whileHover={{ scale: 1.01 }}
+                          whileTap={{ scale: 0.99 }}
                           onClick={() => setFormData({...formData, travelStyle: style.id})}
-                          className={`text-left p-6 rounded-3xl border transition-all relative overflow-hidden group ${
+                          className={`glass-card text-left p-6 rounded-3xl border transition-all relative overflow-hidden group ${
                             formData.travelStyle === style.id 
-                              ? "bg-accent/10 border-accent/30" 
-                              : "bg-[#161616] border-white/5 hover:border-white/20"
+                              ? "border-accent/40" 
+                              : "border-border hover:border-accent/20"
                           }`}
                         >
                           <div className="relative z-10">
@@ -171,28 +175,30 @@ export default function OnboardingPage() {
                           {formData.travelStyle === style.id && (
                             <motion.div layoutId="activeStyle" className="absolute inset-0 border border-accent rounded-3xl" />
                           )}
-                        </button>
+                        </motion.button>
                       ))}
                     </div>
                   )}
 
                   {step === 3 && (
-                    <div className="space-y-6">
+                    <div className="glass-card p-6 rounded-[2rem] space-y-6">
                       <div className="flex gap-2">
                         <input 
                           type="text" 
                           placeholder="Where to next? (e.g. Bali)"
-                          className="flex-1 bg-[#161616] border border-white/5 p-5 rounded-2xl outline-none focus:border-accent/30 transition-all text-sm font-medium"
+                          className="input flex-1"
                           value={newDest}
                           onChange={(e) => setNewDest(e.target.value)}
                           onKeyPress={(e) => e.key === 'Enter' && (setFormData({...formData, destinations: [...formData.destinations, newDest]}), setNewDest(""))}
                         />
-                        <button 
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
                           onClick={() => (setFormData({...formData, destinations: [...formData.destinations, newDest]}), setNewDest(""))}
-                          className="px-8 rounded-2xl border border-accent text-accent font-black text-[10px] uppercase tracking-widest hover:bg-accent/5 transition-all"
+                          className="btn-shadowset-accent px-8"
                         >
                           Add
-                        </button>
+                        </motion.button>
                       </div>
                       <div className="flex flex-wrap gap-3">
                         {formData.destinations.map((d: string) => (
@@ -200,12 +206,17 @@ export default function OnboardingPage() {
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             key={d} 
-                            className="px-4 py-2 bg-accent/5 border border-accent/20 rounded-full text-[10px] font-black uppercase tracking-widest text-accent flex items-center gap-2"
+                            className="badge badge-accent px-4 py-2 flex items-center gap-2"
                           >
                             {d}
-                            <button onClick={() => setFormData({...formData, destinations: formData.destinations.filter((dest: string) => dest !== d)})} className="hover:text-white transition-colors">
+                            <motion.button
+                              whileHover={{ scale: 1.2 }}
+                              whileTap={{ scale: 0.9 }}
+                              onClick={() => setFormData({...formData, destinations: formData.destinations.filter((dest: string) => dest !== d)})} 
+                              className="hover:text-white transition-colors"
+                            >
                               <X size={12} />
-                            </button>
+                            </motion.button>
                           </motion.span>
                         ))}
                       </div>
@@ -215,27 +226,32 @@ export default function OnboardingPage() {
                   {step === 4 && (
                     <div className="grid grid-cols-2 gap-3">
                       {PERSONALITY_TRAITS.map(trait => (
-                        <button
+                        <motion.button
                           key={trait}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
                           onClick={() => toggleTag(formData.personality, trait, 'personality')}
                           className={`p-5 rounded-2xl border text-[10px] font-black uppercase tracking-widest transition-all ${
                             formData.personality.includes(trait)
-                              ? "bg-accent/10 border-accent text-accent"
-                              : "bg-[#161616] border-white/5 text-text-muted hover:border-white/20"
+                              ? "bg-accent/10 border-accent text-accent shadow-[0_0_20px_rgba(59,130,246,0.15)]"
+                              : "glass border-border text-text-muted hover:border-accent/30"
                           }`}
                         >
                           {trait}
-                        </button>
+                        </motion.button>
                       ))}
                     </div>
                   )}
 
                   {step === 5 && (
-                    <div className="flex flex-col items-center">
-                      <div className="w-48 h-48 rounded-[3rem] border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-4 group cursor-pointer hover:border-accent/30 transition-all mb-8 relative overflow-hidden bg-[#161616]">
+                    <div className="glass-card p-10 rounded-[2rem] flex flex-col items-center">
+                      <motion.div
+                        whileHover={{ scale: 1.02, borderColor: "rgba(96, 165, 250, 0.4)" }}
+                        className="w-48 h-48 rounded-[3rem] border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-4 group cursor-pointer hover:border-accent/30 transition-all mb-8 relative overflow-hidden bg-surface"
+                      >
                         <Camera className="text-text-muted group-hover:text-accent transition-all group-hover:scale-110" size={32} />
                         <span className="text-[10px] font-black uppercase tracking-widest text-text-muted group-hover:text-accent transition-colors">Upload Photo</span>
-                      </div>
+                      </motion.div>
                       <p className="text-xs text-text-muted text-center max-w-[240px] font-medium leading-relaxed">
                         A clear photo helps your matches get to know you better.
                       </p>
@@ -245,25 +261,29 @@ export default function OnboardingPage() {
 
                 {/* Footer Controls */}
                 <div className="flex items-center justify-between mt-16 pt-8 border-t border-white/5">
-                  <button 
+                  <motion.button
+                    whileHover={{ x: -3 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={prevStep}
-                    className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-all ${step === 1 ? "opacity-0 pointer-events-none" : "text-text-muted hover:text-text-primary"}`}
+                    className={`btn-shadowset flex items-center gap-2 ${step === 1 ? "opacity-0 pointer-events-none" : ""}`}
                   >
                     <ArrowLeft size={14} /> Back
-                  </button>
-                  <button 
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ x: 3 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={nextStep}
                     disabled={step === 1 && !formData.name}
-                    className="text-[10px] font-black uppercase tracking-[0.2em] text-accent hover:tracking-[0.3em] transition-all flex items-center gap-2 disabled:opacity-30"
+                    className="btn-shadowset-accent flex items-center gap-2 disabled:opacity-30 disabled:pointer-events-none"
                   >
                     {step === 5 ? "Finish Setup" : "Continue"} <ArrowRight size={14} />
-                  </button>
+                  </motion.button>
                 </div>
               </motion.div>
             ) : (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
                 className="text-center"
               >
                 <div className="relative w-32 h-32 mx-auto mb-12">
@@ -281,7 +301,7 @@ export default function OnboardingPage() {
                     </motion.div>
                   </div>
                 </div>
-                <h3 className="font-display text-4xl font-bold mb-4 tracking-tighter">Finding your matches…</h3>
+                <h3 className="font-display text-4xl font-bold mb-4 tracking-tighter gradient-text">Finding your matches…</h3>
                 <p className="text-text-muted text-sm font-medium">Comparing your vibe with 1,200+ nomads worldwide.</p>
               </motion.div>
             )}

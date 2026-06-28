@@ -2,10 +2,13 @@
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import { useProfileStore, useUserStore } from "@/store/useAppStore";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { Camera, Globe, Heart, MapPin, Plus, X, Save, ChevronRight, Languages } from "lucide-react";
 import Link from "next/link";
+
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
+const itemAnim: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } };
 
 export default function ProfilePage() {
   const { user } = useUserStore();
@@ -38,32 +41,35 @@ export default function ProfilePage() {
   return (
     <div className="flex min-h-screen bg-background text-text-primary">
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-5xl">
+      <main className="flex-1 ml-[240px] p-10 max-w-5xl relative">
+        <div className="fixed top-[-200px] right-[-200px] w-[500px] h-[500px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <div className="fixed bottom-[-200px] left-[-200px] w-[400px] h-[400px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <motion.div initial="hidden" animate="show" variants={container}>
         <header className="flex items-center justify-between mb-12">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2">Profil voyageur</h1>
+            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2 gradient-text">Profil voyageur</h1>
             <p className="text-text-muted text-sm font-medium">Votre identité de voyageur, votre style, votre vibe.</p>
           </div>
-          <button
+          <motion.button
             onClick={() => editing ? saveProfile() : setEditing(true)}
-            className={`px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all flex items-center gap-2 ${
-              editing ? "bg-accent text-background shadow-[0_0_20px_rgba(59,130,246,0.2)]" : "border border-border hover:bg-surface"
+            whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+            className={`rounded-xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2 px-6 py-3 ${
+              editing ? "btn-shadowset-accent" : "btn-shadowset"
             }`}
           >
             {editing ? <><Save size={14} /> Enregistrer</> : "Modifier le profil"}
-          </button>
+          </motion.button>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Left - Photo & Bio */}
           <div className="lg:col-span-1 space-y-6">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass p-8 rounded-[3rem] border-border/50 text-center"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-border/50 text-center"
             >
               <div className="relative w-40 h-40 mx-auto mb-6">
-                <div className="w-full h-full rounded-[2.5rem] bg-surface-brighter border-2 border-border flex items-center justify-center overflow-hidden group">
+                <div className="w-full h-full rounded-[2.5rem] bg-surface-brighter border-2 border-accent/30 shadow-[0_0_30px_rgba(96,165,250,0.15)] flex items-center justify-center overflow-hidden group">
                   {editData.photoURL ? (
                     <img src={editData.photoURL} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -99,10 +105,8 @@ export default function ProfilePage() {
             {/* DNA Result */}
             {dna && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="glass p-6 rounded-[2.5rem] border-border/50"
+                variants={itemAnim}
+                className="glass-card-hoverable p-6 rounded-[2.5rem] border-border/50"
               >
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">Voyage DNA</h3>
@@ -121,16 +125,12 @@ export default function ProfilePage() {
           {/* Right - Details */}
           <div className="lg:col-span-2 space-y-8">
             {/* Langues */}
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
+            <motion.section variants={itemAnim}>
               <h3 className="section-label">Langues parlées</h3>
-              <div className="glass p-6 rounded-[2.5rem] border-border/50">
+              <div className="glass-card p-6 rounded-[2.5rem] border-border/50">
                 <div className="flex flex-wrap gap-2 mb-4">
                   {(editing ? editData.languages : profile.languages).map((lang) => (
-                    <span key={lang} className="px-4 py-2 bg-accent/5 border border-accent/10 rounded-full text-[10px] font-black uppercase tracking-widest text-accent flex items-center gap-2">
+                    <span key={lang} className="tag px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                       <Languages size={12} />
                       {lang}
                       {editing && (
@@ -151,39 +151,37 @@ export default function ProfilePage() {
                       onChange={(e) => setNewLang(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addTag("languages", newLang)}
                     />
-                    <button
+                    <motion.button
                       onClick={() => addTag("languages", newLang)}
-                      className="px-4 py-2 border border-accent text-accent rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-accent/5 transition-all"
+                      whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                      className="btn-shadowset px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest"
                     >
                       <Plus size={14} />
-                    </button>
+                    </motion.button>
                   </div>
                 )}
               </div>
             </motion.section>
 
             {/* Style de voyage */}
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
+            <motion.section variants={itemAnim}>
               <h3 className="section-label">Style de voyage</h3>
-              <div className="glass p-6 rounded-[2.5rem] border-border/50">
+              <div className="glass-card p-6 rounded-[2.5rem] border-border/50">
                 {editing ? (
                   <div className="grid grid-cols-2 gap-3">
                     {["Adventure", "Cultural", "Relax", "Party", "Nature", "Foodie", "Luxury", "Budget"].map((style) => (
-                      <button
+                      <motion.button
                         key={style}
                         onClick={() => setEditData({ ...editData, travelStyle: style })}
+                        whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
                         className={`p-4 rounded-2xl border text-[10px] font-black uppercase tracking-widest transition-all ${
                           editData.travelStyle === style
-                            ? "bg-accent/10 border-accent text-accent"
-                            : "bg-[#161616] border-white/5 text-text-muted hover:border-white/20"
+                            ? "tag-active bg-accent/10 border-accent text-accent"
+                            : "tag bg-[#161616] border-white/5 text-text-muted hover:border-white/20"
                         }`}
                       >
                         {style}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 ) : (
@@ -198,16 +196,12 @@ export default function ProfilePage() {
             </motion.section>
 
             {/* Centres d'intérêt */}
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
+            <motion.section variants={itemAnim}>
               <h3 className="section-label">Centres d'intérêt</h3>
-              <div className="glass p-6 rounded-[2.5rem] border-border/50">
+              <div className="glass-card p-6 rounded-[2.5rem] border-border/50">
                 <div className="flex flex-wrap gap-2 mb-4">
                   {(editing ? editData.interests : profile.interests).map((item) => (
-                    <span key={item} className="px-4 py-2 bg-[#161616] border border-white/5 rounded-full text-[10px] font-black uppercase tracking-widest text-text-muted flex items-center gap-2">
+                    <span key={item} className="tag px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                       <Heart size={10} className="text-accent" />
                       {item}
                       {editing && (
@@ -228,28 +222,25 @@ export default function ProfilePage() {
                       onChange={(e) => setNewInterest(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addTag("interests", newInterest)}
                     />
-                    <button
+                    <motion.button
                       onClick={() => addTag("interests", newInterest)}
-                      className="px-4 py-2 border border-accent text-accent rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-accent/5 transition-all"
+                      whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                      className="btn-shadowset px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest"
                     >
                       <Plus size={14} />
-                    </button>
+                    </motion.button>
                   </div>
                 )}
               </div>
             </motion.section>
 
             {/* Destinations */}
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
+            <motion.section variants={itemAnim}>
               <h3 className="section-label">Destinations rêvées</h3>
-              <div className="glass p-6 rounded-[2.5rem] border-border/50">
+              <div className="glass-card p-6 rounded-[2.5rem] border-border/50">
                 <div className="flex flex-wrap gap-2 mb-4">
                   {(editing ? editData.destinations : profile.destinations).map((dest) => (
-                    <span key={dest} className="px-4 py-2 bg-accent/5 border border-accent/10 rounded-full text-[10px] font-black uppercase tracking-widest text-accent flex items-center gap-2">
+                    <span key={dest} className="tag px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                       <MapPin size={10} />
                       {dest}
                       {editing && (
@@ -270,18 +261,20 @@ export default function ProfilePage() {
                       onChange={(e) => setNewDest(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addTag("destinations", newDest)}
                     />
-                    <button
+                    <motion.button
                       onClick={() => addTag("destinations", newDest)}
-                      className="px-4 py-2 border border-accent text-accent rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-accent/5 transition-all"
+                      whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                      className="btn-shadowset px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest"
                     >
                       <Plus size={14} />
-                    </button>
+                    </motion.button>
                   </div>
                 )}
               </div>
             </motion.section>
           </div>
         </div>
+        </motion.div>
       </main>
     </div>
   );

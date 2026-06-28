@@ -1,7 +1,7 @@
 "use client";
 
 import Sidebar from "@/components/dashboard/Sidebar";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { BookOpen, MapPin, Heart, MessageCircle, Plus, Globe, Lock, Users, Image as ImageIcon, Smile, X } from "lucide-react";
 
@@ -21,35 +21,39 @@ export default function JournalPage() {
   return (
     <div className="flex min-h-screen bg-background text-text-primary">
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-5xl">
-        <header className="flex items-center justify-between mb-12">
+      <main className="flex-1 ml-[240px] p-10 max-w-5xl relative">
+        <div className="fixed top-20 right-1/3 w-80 h-80 bg-accent/5 blur-[120px] rounded-full pointer-events-none" />
+        <div className="fixed bottom-40 left-1/4 w-96 h-96 bg-blue-500/5 blur-[110px] rounded-full pointer-events-none" />
+
+        <motion.header initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-12">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2">Travel Journal</h1>
+            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2"><span className="gradient-text">Travel Journal</span></h1>
             <p className="text-text-muted text-sm font-medium">Documentez votre voyage, publiquement ou en privé.</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex bg-[#161616] border border-white/5 rounded-xl p-1">
+            <div className="flex glass rounded-xl p-1">
               {(['all', 'public', 'private'] as const).map(f => (
-                <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-lg text-[8px] font-black uppercase tracking-widest transition-all ${filter === f ? 'bg-accent text-background' : 'text-text-muted hover:text-text-primary'}`}>
+                <motion.button key={f} onClick={() => setFilter(f)} whileTap={{ scale: 0.95 }} className={`px-4 py-2 rounded-lg text-[8px] font-black uppercase tracking-widest transition-all ${filter === f ? 'bg-accent text-background' : 'text-text-muted hover:text-text-primary'}`}>
                   {f === 'all' ? 'Tous' : f === 'public' ? 'Publics' : 'Privés'}
-                </button>
+                </motion.button>
               ))}
             </div>
-            <button className="px-5 py-3 bg-accent text-background rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+            <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="btn-shadowset-accent flex items-center gap-2">
               <Plus size={14} /> Nouvelle note
-            </button>
+            </motion.button>
           </div>
-        </header>
+        </motion.header>
 
-        <div className="space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
           {filtered.map((entry, i) => (
             <motion.div key={entry.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-              className="glass p-8 rounded-[3rem] border-border/50 hover:border-accent/20 transition-all group">
-              <div className="flex items-start justify-between mb-6">
+              className="glass-card glass-card-hoverable p-8 rounded-[3rem] relative overflow-hidden">
+              <div className="absolute -top-24 -right-24 w-48 h-48 bg-accent/5 blur-[80px] rounded-full group-hover:bg-accent/10 transition-colors" />
+              <div className="flex items-start justify-between mb-6 relative z-10">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-surface-brighter border border-border flex items-center justify-center">
+                  <motion.div whileHover={{ scale: 1.1 }} className="w-12 h-12 rounded-full bg-surface-brighter border border-border flex items-center justify-center">
                     <span className="font-display text-lg font-bold text-accent/40">{entry.avatar}</span>
-                  </div>
+                  </motion.div>
                   <div>
                     <div className="flex items-center gap-3">
                       <h3 className="font-display text-lg font-bold">{entry.title}</h3>
@@ -65,17 +69,17 @@ export default function JournalPage() {
                     </div>
                   </div>
                 </div>
-                <span className="text-2xl">{entry.mood}</span>
+                <motion.span className="text-2xl" whileHover={{ scale: 1.3, rotate: 10 }}>{entry.mood}</motion.span>
               </div>
-              <p className="text-xs text-text-muted font-medium leading-relaxed mb-6">{entry.text}</p>
-              <div className="flex items-center gap-4 text-[10px] text-text-muted">
-                <button className="flex items-center gap-1.5 hover:text-accent transition-colors"><Heart size={12} /> {entry.likes}</button>
-                <button className="flex items-center gap-1.5 hover:text-accent transition-colors"><MessageCircle size={12} /> {entry.comments}</button>
-                <button className="flex items-center gap-1.5 hover:text-accent transition-colors"><ImageIcon size={12} /> Ajouter une photo</button>
+              <p className="text-xs text-text-muted font-medium leading-relaxed mb-6 relative z-10">{entry.text}</p>
+              <div className="flex items-center gap-4 text-[10px] text-text-muted relative z-10">
+                <motion.button whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 hover:text-accent transition-colors"><Heart size={12} /> {entry.likes}</motion.button>
+                <motion.button whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 hover:text-accent transition-colors"><MessageCircle size={12} /> {entry.comments}</motion.button>
+                <motion.button whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 hover:text-accent transition-colors"><ImageIcon size={12} /> Ajouter une photo</motion.button>
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </main>
     </div>
   );

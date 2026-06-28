@@ -2,7 +2,7 @@
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import { useNearbyStore } from "@/store/useAppStore";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { MapPin, Users, Navigation, RefreshCw, Filter, MessageCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -25,10 +25,10 @@ export default function NearbyPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "available": return "bg-match-green";
-      case "busy": return "bg-yellow-400";
-      case "away": return "bg-text-muted";
-      default: return "bg-text-muted";
+      case "available": return "status-dot-online";
+      case "busy": return "status-dot-away";
+      case "away": return "status-dot-offline";
+      default: return "status-dot-offline";
     }
   };
 
@@ -42,37 +42,51 @@ export default function NearbyPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background text-text-primary">
+    <div className="flex min-h-screen bg-background text-text-primary relative">
+      {/* Decorative blur blobs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-48 -right-32 w-[500px] h-[500px] bg-accent/10 rounded-full blur-[150px]" />
+        <div className="absolute -bottom-48 -left-32 w-[450px] h-[450px] bg-accent/5 rounded-full blur-[130px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-match-green/5 rounded-full blur-[100px]" />
+      </div>
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-6xl">
+      <main className="flex-1 ml-[240px] p-10 max-w-6xl relative z-10">
         <header className="flex items-center justify-between mb-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <h1 className="font-display text-4xl font-bold tracking-tighter">Qui est là ?</h1>
-              <div className="px-3 py-1 bg-accent/5 border border-accent/10 rounded-full text-[9px] font-black uppercase tracking-widest text-accent">
+              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="gradient-text font-display text-4xl font-bold tracking-tighter">Qui est là ?</motion.h1>
+              <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }} className="badge-accent badge">
                 {filteredTravelers.length} voyageurs
-              </div>
+              </motion.div>
             </div>
-            <p className="text-text-muted text-sm font-medium">Voyageurs à proximité, prêts à partager un moment.</p>
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="text-text-muted text-sm font-medium">Voyageurs à proximité, prêts à partager un moment.</motion.p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <motion.button
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => setShowOnlyAvailable(!showOnlyAvailable)}
-              className={`px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all flex items-center gap-2 ${
-                showOnlyAvailable ? "bg-match-green/10 border border-match-green/20 text-match-green" : "border border-border text-text-muted hover:bg-surface"
-              }`}
+              className={`btn-shadowset flex items-center gap-2 ${showOnlyAvailable ? 'btn-shadowset-accent' : ''}`}
             >
               {showOnlyAvailable ? <Eye size={14} /> : <EyeOff size={14} />}
               {showOnlyAvailable ? "Disponibles" : "Tous"}
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="px-4 py-2.5 border border-border rounded-xl text-[10px] font-black uppercase tracking-widest text-text-muted hover:bg-surface transition-all flex items-center gap-2"
+              className="btn-shadowset flex items-center gap-2"
             >
               <RefreshCw size={14} className={isRefreshing ? "animate-spin" : ""} />
               Actualiser
-            </button>
+            </motion.button>
           </div>
         </header>
 
@@ -80,7 +94,8 @@ export default function NearbyPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass p-8 rounded-[3.5rem] border-border/50 mb-10 relative overflow-hidden"
+          transition={{ delay: 0.1 }}
+          className="glass-card p-8 rounded-[3.5rem] mb-10 relative overflow-hidden"
         >
           <div className="flex items-center gap-4 mb-6">
             <Navigation size={18} className="text-accent" />
@@ -88,7 +103,6 @@ export default function NearbyPage() {
             <span className="text-[9px] text-accent font-black uppercase tracking-widest ml-auto">Ubud, Bali</span>
           </div>
           <div className="relative h-48 rounded-[2.5rem] bg-surface border border-border overflow-hidden">
-            {/* Animated dots representing travelers */}
             {filteredTravelers.map((t, i) => (
               <motion.div
                 key={t.uid}
@@ -122,7 +136,8 @@ export default function NearbyPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="glass p-6 rounded-[2.5rem] border-border/50 hover:border-accent/20 transition-all group"
+              whileHover={{ y: -6, transition: { duration: 0.2 } }}
+              className="glass-card-hoverable glass-card p-6 rounded-[2.5rem]"
             >
               <div className="flex items-start gap-5">
                 <div className="relative">
@@ -136,7 +151,7 @@ export default function NearbyPage() {
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-3">
                       <h3 className="font-display text-lg font-bold tracking-tight">{traveler.name}, {traveler.age}</h3>
-                      <div className="px-2 py-0.5 bg-accent/5 border border-accent/10 rounded-full text-[7px] font-black text-accent">
+                      <div className="badge badge-accent">
                         {traveler.compatibility}%
                       </div>
                     </div>
@@ -151,10 +166,10 @@ export default function NearbyPage() {
                   </div>
 
                   <div className="flex items-center gap-2 mb-4">
-                    <span className={`px-2 py-0.5 rounded-full text-[7px] font-black uppercase tracking-widest ${
-                      traveler.status === "available" ? "bg-match-green/10 text-match-green" :
-                      traveler.status === "busy" ? "bg-yellow-400/10 text-yellow-400" :
-                      "bg-text-muted/10 text-text-muted"
+                    <span className={`badge ${
+                      traveler.status === "available" ? "badge-success" :
+                      traveler.status === "busy" ? "badge-warning" :
+                      "badge-accent"
                     }`}>
                       {getStatusLabel(traveler.status)}
                     </span>
@@ -163,15 +178,17 @@ export default function NearbyPage() {
 
                   <div className="flex flex-wrap gap-1.5 mb-4">
                     {traveler.tags.map((tag) => (
-                      <span key={tag} className="px-2.5 py-1 bg-[#161616] border border-white/5 rounded-full text-[7px] font-black uppercase tracking-widest text-text-muted">
-                        {tag}
-                      </span>
+                      <span key={tag} className="tag text-[9px]">{tag}</span>
                     ))}
                   </div>
 
-                  <button className="w-full py-3 border border-accent/20 text-accent rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-accent/5 transition-all flex items-center justify-center gap-2">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="btn-shadowset-accent w-full flex items-center justify-center gap-2"
+                  >
                     <MessageCircle size={12} /> Contacter
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </motion.div>
@@ -179,11 +196,11 @@ export default function NearbyPage() {
         </div>
 
         {filteredTravelers.length === 0 && (
-          <div className="glass p-16 rounded-[3.5rem] border-border/50 text-center">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-16 rounded-[3.5rem] text-center">
             <Users size={48} className="text-text-muted mx-auto mb-4 opacity-30" />
             <h3 className="font-display text-2xl font-bold mb-2">Aucun voyageur à proximité</h3>
             <p className="text-text-muted text-sm font-medium">Réessayez plus tard ou élargissez votre zone.</p>
-          </div>
+          </motion.div>
         )}
       </main>
     </div>

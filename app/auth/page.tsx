@@ -13,12 +13,15 @@ export default function AuthPage() {
 
   if (isAuthenticated && authUser) {
     return (
-      <div className="min-h-screen bg-background text-text-primary flex items-center justify-center p-6">
+      <div className="min-h-screen bg-background text-text-primary flex items-center justify-center p-6 relative overflow-hidden">
         <div className="mesh-bg" />
+        <div className="fixed top-[-15%] right-[-10%] w-[40%] h-[40%] bg-accent/5 blur-[120px] rounded-full pointer-events-none" />
+        <div className="fixed bottom-[-15%] left-[-10%] w-[40%] h-[40%] bg-accent-dim/8 blur-[120px] rounded-full pointer-events-none" />
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass p-12 rounded-[3.5rem] border-white/10 max-w-md w-full text-center"
+          initial={{ opacity: 0, y: 30, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="glass-card p-12 rounded-[3.5rem] max-w-md w-full text-center"
         >
           <div className="w-20 h-20 rounded-full mx-auto mb-6 border-2 border-accent/20 p-1">
             <img
@@ -27,27 +30,33 @@ export default function AuthPage() {
               className="w-full h-full rounded-full bg-surface"
             />
           </div>
-          <h2 className="font-display text-3xl font-bold mb-2 tracking-tighter">
+          <h2 className="font-display text-3xl font-bold mb-2 tracking-tighter gradient-text">
             {authUser.name}
           </h2>
           <p className="text-text-muted text-sm mb-1 font-medium">{authUser.email}</p>
           <div className="flex items-center justify-center gap-2 mb-8">
-            <span className="px-3 py-1 bg-accent/5 border border-accent/10 rounded-full text-[9px] font-black uppercase tracking-widest text-accent">
+            <span className="badge badge-accent">
               {authUser.authProvider}
             </span>
           </div>
           <div className="flex flex-col gap-3">
             <Link href="/dashboard">
-              <button className="w-full py-4 bg-accent text-background rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="btn-accent w-full py-4 text-[10px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2"
+              >
                 Tableau de bord <ArrowRight size={14} />
-              </button>
+              </motion.button>
             </Link>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={logout}
-              className="w-full py-4 border border-border rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-surface transition-all flex items-center justify-center gap-2 text-text-muted"
+              className="btn-ghost w-full py-4 text-[10px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2"
             >
               <LogOut size={14} /> Déconnexion
-            </button>
+            </motion.button>
           </div>
         </motion.div>
       </div>
@@ -57,26 +66,50 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen bg-background text-text-primary flex items-center justify-center p-6 relative overflow-hidden">
       <div className="mesh-bg" />
+      <div className="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] bg-accent/5 blur-[150px] rounded-full pointer-events-none" />
+      <div className="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-accent-dim/8 blur-[120px] rounded-full pointer-events-none" />
+      <div className="fixed top-[30%] right-[5%] w-[20%] h-[20%] bg-accent/5 blur-[80px] rounded-full pointer-events-none" />
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="text-center max-w-lg relative z-10"
       >
-        <div className="w-20 h-20 bg-accent/5 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border border-accent/10">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
+          className="w-20 h-20 bg-accent/5 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border border-accent/10"
+        >
           <User className="text-accent" size={36} />
-        </div>
-        <h1 className="font-display text-5xl font-bold mb-4 tracking-tighter">
+        </motion.div>
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="font-display text-5xl font-bold mb-4 tracking-tighter gradient-text"
+        >
           Prêt à voyager ?
-        </h1>
-        <p className="text-text-muted text-lg mb-12 font-medium">
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="text-text-muted text-lg mb-12 font-medium"
+        >
           Créez votre compte ou connectez-vous pour trouver votre prochain compagnon d'aventure.
-        </p>
-        <button
+        </motion.p>
+        <motion.button
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
           onClick={() => setShowModal(true)}
-          className="px-12 py-5 bg-accent text-background rounded-full text-sm font-black uppercase tracking-[0.2em] hover:scale-105 active:scale-95 transition-all shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+          className="btn-accent px-12 py-5 text-sm font-black uppercase tracking-[0.2em]"
         >
           Commencer
-        </button>
+        </motion.button>
         <AuthModal isOpen={showModal} onClose={() => setShowModal(false)} />
       </motion.div>
     </div>

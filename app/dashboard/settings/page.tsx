@@ -4,7 +4,7 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import VerificationFlow from "@/components/VerificationFlow";
 import VerificationLevelFlow from "@/components/verification/VerificationLevelFlow";
 import { useUserStore, usePlanStore, useVerificationStore } from "@/store/useAppStore";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { User, Shield, CreditCard, LogOut, ChevronRight, Check, MapPin } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +14,14 @@ export default function SettingsPage() {
   const { verification } = useVerificationStore();
   const [isVerifying, setIsVerifying] = useState(false);
   const [isLevelVerifying, setIsLevelVerifying] = useState(false);
+  const [toggles, setToggles] = useState<Record<string, boolean>>({
+    "Location Sharing": true,
+    "Nearby Discovery": true,
+  });
+
+  const toggle = (label: string) => {
+    setToggles(prev => ({ ...prev, [label]: !prev[label] }));
+  };
 
   interface SectionItem {
     label: string;
@@ -73,7 +81,7 @@ export default function SettingsPage() {
       
       <main className="flex-1 ml-[240px] p-10 max-w-4xl">
         <header className="mb-12">
-          <h1 className="font-display text-4xl font-bold tracking-tighter mb-2">Settings</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tighter mb-2 gradient-text">Settings</h1>
           <p className="text-text-muted text-sm font-medium">Manage your account preferences and membership.</p>
         </header>
 
@@ -83,20 +91,18 @@ export default function SettingsPage() {
               key={section.title}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
+              transition={{ delay: i * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-8 h-8 rounded-lg bg-accent/5 flex items-center justify-center text-accent">
-                  <section.icon size={16} />
-                </div>
-                <h2 className="text-xs font-black uppercase tracking-[0.3em] text-accent">{section.title}</h2>
-              </div>
+              <h2 className="section-label">
+                <section.icon size={16} />
+                {section.title}
+              </h2>
 
-              <div className="glass rounded-[2rem] border-white/5 overflow-hidden">
+              <div className="glass-card rounded-[2rem] overflow-hidden">
                 {section.items.map((item, j) => (
                   <div 
                     key={item.label}
-                    className={`flex items-center justify-between p-6 ${j !== section.items.length - 1 ? "border-b border-white/5" : ""}`}
+                    className={`flex items-center justify-between p-6 ${j !== section.items.length - 1 ? "border-b border-border" : ""}`}
                   >
                     <div className="flex items-center gap-3">
                       <div>
@@ -104,22 +110,30 @@ export default function SettingsPage() {
                         <div className="text-sm font-bold">{item.value}</div>
                       </div>
                       {item.badge === "verified" && (
-                        <div className="px-2 py-0.5 bg-match-green/10 border border-match-green/20 rounded-full text-[7px] font-black uppercase tracking-widest text-match-green flex items-center gap-1">
+                        <div className="badge badge-success flex items-center gap-1">
                           <Check size={8} /> Verified
                         </div>
                       )}
                     </div>
                     {item.action ? (
-                      <button 
+                      <motion.button
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
                         onClick={item.action}
-                        className="px-4 py-2 rounded-lg border border-accent text-accent text-[10px] font-black uppercase tracking-widest hover:bg-accent/5 transition-all"
+                        className="btn-shadowset-accent px-4 py-2 text-[10px] font-black uppercase tracking-widest"
                       >
                         {item.actionLabel}
-                      </button>
+                      </motion.button>
                     ) : item.href ? (
                       <Link href={item.href}>
                         <ChevronRight size={16} className="text-text-muted hover:text-accent transition-colors cursor-pointer" />
                       </Link>
+                    ) : toggles[item.label] !== undefined ? (
+                      <div
+                        className="toggle"
+                        data-on={toggles[item.label]}
+                        onClick={() => toggle(item.label)}
+                      />
                     ) : (
                       <ChevronRight size={16} className="text-text-muted opacity-20" />
                     )}
@@ -133,11 +147,15 @@ export default function SettingsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
-            className="pt-10 border-t border-white/5"
+            className="pt-10 border-t border-border"
           >
-            <button className="flex items-center gap-3 text-red-500/60 hover:text-red-500 transition-colors text-[10px] font-black uppercase tracking-[0.2em]">
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="btn-ghost flex items-center gap-3 text-red-500/60 hover:text-red-500 transition-colors text-[10px] font-black uppercase tracking-[0.2em]"
+            >
               <LogOut size={16} /> Deactivate Account
-            </button>
+            </motion.button>
           </motion.div>
         </div>
       </main>

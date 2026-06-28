@@ -1,7 +1,7 @@
 "use client";
 
 import Sidebar from "@/components/dashboard/Sidebar";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { Trophy, Sparkles } from "lucide-react";
 
@@ -16,6 +16,9 @@ const MOCK_CHALLENGES = [
 
 const CATEGORIES = ['gastronomie', 'exploration', 'social', 'photo', 'aventure'];
 const EMOJIS: Record<string, string> = { gastronomie: '🍜', exploration: '🗺️', social: '🤝', photo: '📸', aventure: '🌋' };
+
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
+const itemAnim: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } };
 
 export default function ChallengesPage() {
   type ChallengeStatus = "todo" | "inprogress" | "done";
@@ -39,13 +42,16 @@ export default function ChallengesPage() {
   return (
     <div className="flex min-h-screen bg-background text-text-primary">
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-5xl">
+      <main className="flex-1 ml-[240px] p-10 max-w-5xl relative">
+        <div className="fixed top-[-200px] right-[-200px] w-[500px] h-[500px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <div className="fixed bottom-[-200px] left-[-200px] w-[400px] h-[400px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <motion.div initial="hidden" animate="show" variants={container}>
         <header className="flex items-center justify-between mb-12">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2">Défis voyageur</h1>
+            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2 gradient-text">Défis voyageur</h1>
             <p className="text-text-muted text-sm font-medium">Transformez chaque voyage en aventure ludique.</p>
           </div>
-          <div className="flex items-center gap-3 glass px-6 py-3 rounded-full border-border/50">
+          <div className="flex items-center gap-3 glass-card px-6 py-3 rounded-full border-border/50">
             <Trophy size={16} className="text-yellow-400" />
             <span className="font-bold text-lg">{totalPoints}</span>
             <span className="text-[9px] text-text-muted font-black uppercase tracking-widest">pts</span>
@@ -54,29 +60,31 @@ export default function ChallengesPage() {
 
         <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
           {CATEGORIES.map(cat => (
-            <button key={cat} onClick={() => setFilter(filter === cat ? '' : cat)}
-              className={`px-5 py-3 rounded-xl border text-[8px] font-black uppercase tracking-widest whitespace-nowrap flex items-center gap-2 transition-all ${filter === cat ? 'bg-accent/10 border-accent text-accent' : 'bg-[#161616] border-white/5 text-text-muted hover:border-white/20'}`}>
+            <motion.button key={cat} onClick={() => setFilter(filter === cat ? '' : cat)}
+              whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+              className={`tag px-5 py-3 rounded-xl border text-[8px] font-black uppercase tracking-widest whitespace-nowrap flex items-center gap-2 transition-all ${filter === cat ? 'tag-active bg-accent/10 border-accent text-accent' : 'bg-[#161616] border-white/5 text-text-muted hover:border-white/20'}`}>
               <span>{EMOJIS[cat]}</span> {cat}
-            </button>
+            </motion.button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((challenge, i) => (
-            <motion.div key={challenge.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-              className={`glass p-6 rounded-[2.5rem] border transition-all cursor-pointer group ${challenge.status === 'done' ? 'border-match-green/30 bg-match-green/5' : challenge.status === 'inprogress' ? 'border-accent/30 bg-accent/5' : 'border-border/50 hover:border-accent/20'}`}
+            <motion.div key={challenge.id} variants={itemAnim}
+              whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+              className={`glass-card-hoverable p-6 rounded-[2.5rem] border transition-all cursor-pointer group ${challenge.status === 'done' ? 'glass-card-success' : challenge.status === 'inprogress' ? 'border-accent/30 bg-accent/5' : 'border-border/50'}`}
               onClick={() => toggleStatus(challenge.id)}>
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{challenge.emoji}</span>
                   <div>
                     <h3 className="font-display text-base font-bold tracking-tight">{challenge.title}</h3>
-                    <div className={`text-[8px] font-black uppercase tracking-widest ${challenge.status === 'done' ? 'text-match-green' : challenge.status === 'inprogress' ? 'text-accent' : 'text-text-muted'}`}>
+                    <div className={`badge text-[8px] ${challenge.status === 'done' ? 'badge-success' : challenge.status === 'inprogress' ? 'badge-warning' : 'badge-accent'}`}>
                       {challenge.status === 'done' ? '✅ Complété' : challenge.status === 'inprogress' ? '🔄 En cours' : '📋 À faire'}
                     </div>
                   </div>
                 </div>
-                <div className={`px-3 py-1.5 rounded-xl border text-[9px] font-black ${challenge.status === 'done' ? 'bg-match-green/10 border-match-green/20 text-match-green' : 'bg-accent/5 border-accent/10 text-accent'}`}>
+                <div className={`badge text-[9px] ${challenge.status === 'done' ? 'badge-success' : 'badge-accent'}`}>
                   +{challenge.points} pts
                 </div>
               </div>
@@ -84,6 +92,7 @@ export default function ChallengesPage() {
             </motion.div>
           ))}
         </div>
+        </motion.div>
       </main>
     </div>
   );

@@ -2,9 +2,12 @@
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import { useTrustStore } from "@/store/useAppStore";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { Shield, Users, Phone, MapPin, Calendar, Plus, X, Check, ChevronRight, AlertTriangle, Heart, Share2, Mail, UserPlus } from "lucide-react";
+
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
+const itemAnim: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } };
 
 export default function TrustCirclePage() {
   const { circle, addContact, removeContact, toggleShareLocation, toggleShareItinerary, setEmergencyContact } = useTrustStore();
@@ -33,32 +36,35 @@ export default function TrustCirclePage() {
   return (
     <div className="flex min-h-screen bg-background text-text-primary">
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-5xl">
+      <main className="flex-1 ml-[240px] p-10 max-w-5xl relative">
+        <div className="fixed top-[-200px] right-[-200px] w-[500px] h-[500px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <div className="fixed bottom-[-200px] left-[-200px] w-[400px] h-[400px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <motion.div initial="hidden" animate="show" variants={container}>
         <header className="flex items-center justify-between mb-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <h1 className="font-display text-4xl font-bold tracking-tighter">Cercle de confiance</h1>
+              <h1 className="font-display text-4xl font-bold tracking-tighter gradient-text">Cercle de confiance</h1>
               <div className="px-3 py-1 bg-accent/5 border border-accent/10 rounded-full text-[9px] font-black uppercase tracking-widest text-accent">
                 {circle.contacts.length} contacts
               </div>
             </div>
             <p className="text-text-muted text-sm font-medium">Votre réseau de confiance pour voyager en sécurité.</p>
           </div>
-          <button
+          <motion.button
             onClick={() => setShowAddModal(true)}
-            className="px-6 py-3 bg-accent text-background rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(59,130,246,0.2)]"
+            whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+            className="btn-shadowset-accent px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2"
           >
             <UserPlus size={14} /> Ajouter un contact
-          </button>
+          </motion.button>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Left - Privacy Settings */}
           <div className="lg:col-span-1 space-y-6">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass p-8 rounded-[3rem] border-border/50"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-border/50"
             >
               <h3 className="section-label mb-6">Partage</h3>
 
@@ -109,10 +115,8 @@ export default function TrustCirclePage() {
 
             {/* Emergency Contact */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className={`glass p-8 rounded-[3rem] border-border/50 ${emergency ? "bg-red-500/5 border-red-500/10" : ""}`}
+              variants={itemAnim}
+              className={`glass-card p-8 rounded-[3rem] border-border/50 ${emergency ? "glass-card-danger" : ""}`}
             >
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
@@ -139,10 +143,8 @@ export default function TrustCirclePage() {
 
             {/* Trust Score */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="glass p-8 rounded-[3rem] border-border/50 text-center"
+              variants={itemAnim}
+              className="glass-card p-8 rounded-[3rem] border-border/50 text-center"
             >
               <Shield size={32} className="text-accent mx-auto mb-4" />
               <div className="font-display text-3xl font-bold mb-1 tracking-tighter">{circle.contacts.length * 25}%</div>
@@ -166,10 +168,9 @@ export default function TrustCirclePage() {
               {circle.contacts.map((contact, i) => (
                 <motion.div
                   key={contact.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  className="glass p-6 rounded-[2.5rem] border-border/50 hover:border-accent/20 transition-all group"
+                  variants={itemAnim}
+                  whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                  className="glass-card-hoverable p-6 rounded-[2.5rem] border-border/50 group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-5">
@@ -183,7 +184,7 @@ export default function TrustCirclePage() {
                         <div className="flex items-center gap-3">
                           <h4 className="font-display text-lg font-bold tracking-tight">{contact.name}</h4>
                           {contact.verified && (
-                            <div className="px-2 py-0.5 bg-accent/5 border border-accent/10 rounded-full text-[7px] font-black uppercase tracking-widest text-accent flex items-center gap-1">
+                            <div className="badge badge-success text-[7px]">
                               <Check size={8} /> Vérifié
                             </div>
                           )}
@@ -197,9 +198,10 @@ export default function TrustCirclePage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
+                      <motion.button
                         onClick={() => setEmergencyContact(contact.id)}
-                        className={`p-3 rounded-xl border transition-all ${
+                        whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                        className={`btn-shadowset p-3 rounded-xl border transition-all ${
                           circle.emergencyContact === contact.id
                             ? "bg-red-500/10 border-red-500/20 text-red-400"
                             : "border-white/5 text-text-muted hover:border-accent/20 hover:text-accent"
@@ -207,20 +209,22 @@ export default function TrustCirclePage() {
                         title="Définir comme contact d'urgence"
                       >
                         <Heart size={14} />
-                      </button>
-                      <button
-                        className="p-3 rounded-xl border border-white/5 text-text-muted hover:border-accent/20 hover:text-accent transition-all"
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                        className="btn-shadowset p-3 rounded-xl border border-white/5 text-text-muted hover:border-accent/20 hover:text-accent transition-all"
                         title="Partager la localisation"
                       >
                         <Share2 size={14} />
-                      </button>
-                      <button
+                      </motion.button>
+                      <motion.button
                         onClick={() => removeContact(contact.id)}
-                        className="p-3 rounded-xl border border-white/5 text-text-muted hover:border-red-400/20 hover:text-red-400 transition-all"
+                        whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                        className="btn-shadowset p-3 rounded-xl border border-white/5 text-text-muted hover:border-red-400/20 hover:text-red-400 transition-all"
                         title="Retirer"
                       >
                         <X size={14} />
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </motion.div>
@@ -237,6 +241,7 @@ export default function TrustCirclePage() {
           </div>
         </div>
 
+        </motion.div>
         {/* Add Contact Modal */}
         {showAddModal && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
@@ -297,13 +302,14 @@ export default function TrustCirclePage() {
                   />
                 </div>
               </div>
-              <button
+              <motion.button
                 onClick={handleAddContact}
                 disabled={!newContact.name.trim()}
-                className="w-full py-4 bg-accent text-background rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-30 flex items-center justify-center gap-2"
+                whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                className="btn-shadowset-accent w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] disabled:opacity-30 flex items-center justify-center gap-2"
               >
                 <UserPlus size={14} /> Ajouter au cercle
-              </button>
+              </motion.button>
             </motion.div>
           </div>
         )}

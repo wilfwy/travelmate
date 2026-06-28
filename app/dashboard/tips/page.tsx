@@ -1,7 +1,7 @@
 "use client";
 
 import Sidebar from "@/components/dashboard/Sidebar";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { MapPin, Heart, MessageCircle, ThumbsUp, AlertTriangle, TrendingUp, DollarSign, Shield, Utensils } from "lucide-react";
 

@@ -2,7 +2,7 @@
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import { useFlightStore } from "@/store/useAppStore";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { Plane, Search, MapPin, Calendar, Clock, Users, ArrowRight, Check, Loader2 } from "lucide-react";
 
@@ -12,6 +12,9 @@ const MOCK_BUDDIES = [
   { uid: 'f3', name: 'Léa', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lea', age: 25, bio: 'Digital nomade depuis 2 ans', compatibility: 92, flight: { flightNumber: 'TK1828', airline: 'Turkish Airlines', departure: 'ORY', arrival: 'IST', date: '2026-07-15', time: '06:15', from: 'Paris', to: 'Istanbul' } },
   { uid: 'f4', name: 'Maxime', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Maxime', age: 29, bio: 'Surfeur en quête de vagues', compatibility: 84, flight: { flightNumber: 'TO4610', airline: 'Transavia', departure: 'CDG', arrival: 'AGP', date: '2026-07-18', time: '14:20', from: 'Paris', to: 'Malaga' } },
 ];
+
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
+const itemAnim: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } };
 
 export default function FlightsPage() {
   const { myFlight, setMyFlight, buddies, setBuddies } = useFlightStore();
@@ -39,26 +42,29 @@ export default function FlightsPage() {
   return (
     <div className="flex min-h-screen bg-background text-text-primary">
       <Sidebar />
-      <main className="flex-1 ml-[240px] p-10 max-w-6xl">
+      <main className="flex-1 ml-[240px] p-10 max-w-6xl relative">
+        <div className="fixed top-[-200px] right-[-200px] w-[500px] h-[500px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <div className="fixed bottom-[-200px] left-[-200px] w-[400px] h-[400px] bg-accent/5 blur-3xl rounded-full pointer-events-none" />
+        <motion.div initial="hidden" animate="show" variants={container}>
         <header className="flex items-center justify-between mb-12">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2">Compagnon de vol</h1>
+            <h1 className="font-display text-4xl font-bold tracking-tighter mb-2 gradient-text">Compagnon de vol</h1>
             <p className="text-text-muted text-sm font-medium">Trouvez des voyageurs sur le même vol que vous.</p>
           </div>
-          <button
+          <motion.button
             onClick={() => setShowAddFlight(true)}
-            className="px-6 py-3 bg-accent text-background rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(59,130,246,0.2)]"
+            whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+            className="btn-shadowset-accent px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2"
           >
             <Plane size={14} /> Ajouter mon vol
-          </button>
+          </motion.button>
         </header>
 
         {/* My Flight */}
         {myFlight && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass p-6 rounded-[3rem] border-accent/20 bg-accent/5 mb-8"
+            variants={itemAnim}
+            className="glass-card p-6 rounded-[3rem] border-accent/20 bg-accent/5 mb-8"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-6">
@@ -82,7 +88,7 @@ export default function FlightsPage() {
                   </div>
                 </div>
               </div>
-              <div className="px-4 py-2 bg-accent/10 border border-accent/20 rounded-full text-[9px] font-black uppercase tracking-widest text-accent">
+              <div className="badge badge-accent">
                 {displayBuddies.length} compagnons trouvés
               </div>
             </div>
@@ -92,9 +98,8 @@ export default function FlightsPage() {
         {/* Search companions */}
         {!myFlight && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass p-10 rounded-[3.5rem] border-border/50 text-center mb-10"
+            variants={itemAnim}
+            className="glass-card p-10 rounded-[3.5rem] border-border/50 text-center mb-10"
           >
             <div className="w-20 h-20 bg-accent/5 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 border border-accent/10">
               <Plane className="text-accent" size={36} />
@@ -111,13 +116,14 @@ export default function FlightsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <button
+              <motion.button
                 onClick={() => { setIsSearching(true); setTimeout(() => { setBuddies(MOCK_BUDDIES); setIsSearching(false); }, 1000); }}
-                className="px-6 py-4 bg-accent text-background rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
+                whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                className="btn-shadowset-accent px-6 py-4 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2"
               >
                 {isSearching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
                 Chercher
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         )}
@@ -127,10 +133,9 @@ export default function FlightsPage() {
           {displayBuddies.map((buddy, i) => (
             <motion.div
               key={buddy.uid}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="glass p-6 rounded-[2.5rem] border-border/50 hover:border-accent/20 transition-all group"
+              variants={itemAnim}
+              whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+              className="glass-card-hoverable p-6 rounded-[2.5rem] border-border/50 group"
             >
               <div className="flex items-start gap-5">
                 <div className="relative">
@@ -145,7 +150,7 @@ export default function FlightsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="font-display text-lg font-bold tracking-tight">{buddy.name}, {buddy.age}</h3>
-                    <div className="px-2 py-0.5 bg-accent/5 border border-accent/10 rounded-full text-[7px] font-black uppercase tracking-widest text-accent flex items-center gap-1">
+                    <div className="badge badge-accent text-[7px]">
                       <Check size={8} /> {buddy.compatibility}% match
                     </div>
                   </div>
@@ -170,15 +175,19 @@ export default function FlightsPage() {
                       <span>{buddy.flight.date}</span>
                     </div>
                   </div>
-                  <button className="mt-4 w-full py-3 border border-accent/20 text-accent rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-accent/5 transition-all">
+                  <motion.button
+                    whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                    className="btn-shadowset mt-4 w-full py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em]"
+                  >
                     Envoyer un message
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
 
+        </motion.div>
         {/* Add Flight Modal */}
         {showAddFlight && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
@@ -240,14 +249,15 @@ export default function FlightsPage() {
                   />
                 </div>
               </div>
-              <button
+              <motion.button
                 onClick={handleAddFlight}
                 disabled={!flightForm.flightNumber || !flightForm.date || isSearching}
-                className="w-full py-4 bg-accent text-background rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-30 flex items-center justify-center gap-2"
+                whileHover={{ scale: 1.02, x: 2 }} whileTap={{ scale: 0.97 }}
+                className="btn-shadowset-accent w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] disabled:opacity-30 flex items-center justify-center gap-2"
               >
                 {isSearching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
                 {isSearching ? "Recherche de compagnons..." : "Trouver des compagnons"}
-              </button>
+              </motion.button>
             </motion.div>
           </div>
         )}
